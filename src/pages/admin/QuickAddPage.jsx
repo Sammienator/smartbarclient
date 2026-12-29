@@ -5,6 +5,7 @@ import { asArray } from "../../lib/asArray";
 import Section from "../../components/Section";
 import Button from "../../components/Button";
 import ImageUploader from "../../components/ImageUploader";
+import StockControl from "../../components/StockControl";
 
 function MenuItemList({ items, onDeleted }) {
   const [deletingId, setDeletingId] = useState(null);
@@ -254,6 +255,8 @@ export default function QuickAddPage() {
           <MenuItemList items={menuItems} onDeleted={handleDeleted} />
         </Section>
       )}
+
+      {tab === "item" && <StockControl items={menuItems} onChanged={loadMenu} />}
 
       {tab === "waiter" && (
         <Section title="Current waiters" accent="moss">
