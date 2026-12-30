@@ -2,7 +2,7 @@ import { useState } from "react";
 import api from "../lib/api";
 import Section from "./Section";
 
-const ACTIONS = { restock: "Restock (add)", remove: "Remove (loss)", count: "Physical count" };
+const ACTIONS = { restock: "Restock (add)", breakage: "Breakage / spoilage", customer_return: "Return from customer", supplier_return: "Return to supplier", count: "Physical count" };
 
 export default function StockControl({ items, onChanged }) {
   const [id, setId] = useState("");
@@ -52,7 +52,7 @@ export default function StockControl({ items, onChanged }) {
           placeholder={type === "count" ? "Quantity available to sell" : "Quantity"} />
         {type !== "restock" && (
           <input value={reason} onChange={(e) => setReason(e.target.value)} className={input}
-            placeholder="Reason, e.g. breakage, spoilage, closing count" />
+            placeholder="Reason or note" />
         )}
         <button onClick={save} disabled={saving} className="rounded-lg bg-amber text-ink border-2 border-ink text-sm font-semibold px-3 py-2">
           {saving ? "Saving…" : "Save"}
