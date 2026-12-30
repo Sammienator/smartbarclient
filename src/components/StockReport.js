@@ -2,7 +2,29 @@ import { useEffect, useState } from "react";
 import api from "../lib/api";
 import Section from "./Section";
 
-const COLS = [["name", "Item"], ["opening", "Opening"], ["added", "Added"], ["adjusted", "Adjusted"], ["sold", "Sold"], ["unsold", "Open/cancelled"], ["closing", "Balance"], ["cash", "Cash (KES)"]];
+const HEAD = ["Date and time", "Type", "In", "Out", "Balance", "Note"];
+const when = (d) => new Date(d).toLocaleString("en-GB", { timeZone: "Africa/Nairobi", dateStyle: "medium", timeStyle: "short" });
+const cells = (l) => [when(l.at), l.type, l.change > 0 ? l.change : "", l.change < 0 ? -l.change : "", l.balance ?? "–", l.note];
+
+function Table({ head, rows }) {
+  return (
+    <div className="overflow-x-auto mb-4">
+      <table className="w-full text-left">
+        <thead>
+          <tr>{head.map((h) => <th key={h} className="p-1">{h}</th>)}</tr>
+        </thead>
+        <tbody>
+          {rows.map((r, i) => (
+            <tr key={i} className="border-t border-ink/10">
+              {r.map((v, j) => <td key={j} className="p-1">{v}</td>)}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
 const today = () => new Date(Date.now() + 3 * 3600000).toISOString().slice(0, 10);
 
 export default function StockReport() {
@@ -23,7 +45,14 @@ export default function StockReport() {
   useEffect(load, []);
 
   function download() {
-    const lines = [COLS.map((c) => c[1]), ...data.rows.map((r) => COLS.map(([k]) => r[k] ?? ""))];
+    const lines = [["Item", ...HEAD]];
+    for (const item of data.items) {
+      lines.push([item.name, "", "Balance brought forward", "", "", item.forward ?? "", ""]);
+      item.lines.forEach((l) => lines.push([item.name, ...cells(l)]));
+    }
+    lines.push([], ["Current stock", "Quantity", "Price (KES)", "Value (KES)"]);
+    data.current.forEach((r) => lines.push([r.name, r.qty, r.price, r.value]));
+    lines.push(["Total", data.totals.qty, "", data.totals.value]);
     const csv = lines.map((l) => l.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
@@ -51,20 +80,21 @@ export default function StockReport() {
             Expected cash: KES {data.cash.total.toLocaleString()} (M-Pesa {data.cash.mpesa.toLocaleString()}, card {data.cash.card.toLocaleString()})
           </p>
           {incomplete && <p className="text-danger mb-2">Restocks were not recorded for all of this period, so opening and balance figures may be wrong.</p>}
-          <div className="overflow-x-auto">
-            <table className="w-full text-right">
-              <thead>
-                <tr>{COLS.map(([k, label]) => <th key={k} className="p-1 first:text-left">{label}</th>)}</tr>
-              </thead>
-              <tbody>
-                {data.rows.map((r, i) => (
-                  <tr key={i} className="border-t border-ink/10">
-                    {COLS.map(([k]) => <td key={k} className="p-1 first:text-left">{r[k] ?? "–"}</td>)}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          {data.items.length === 0 && <p className="mb-4">No stock activity in this period.</p>}
+          {data.items.map((item, i) => (
+            <div key={i}>
+              <h3 className="font-bold">{item.name}</h3>
+              <Table head={HEAD} rows={[["", "Balance brought forward", "", "", item.forward ?? "–", ""], ...item.lines.map(cells)]} />
+            </div>
+          ))}
+          <h3 className="font-bold text-base">Current stock (now)</h3>
+          <Table
+            head={["Item", "Quantity", "Price (KES)", "Value (KES)"]}
+            rows={[
+              ...data.current.map((r) => [r.name, r.qty, r.price.toLocaleString(), r.value.toLocaleString()]),
+              [<b>Total</b>, <b>{data.totals.qty}</b>, "", <b>{data.totals.value.toLocaleString()}</b>],
+            ]}
+          />
         </div>
       )}
     </Section>
