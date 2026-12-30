@@ -169,7 +169,7 @@ export default function QuickAddPage() {
     }
   }
 
-  const TABS = ["item", "waiter", "table"];
+  const TABS = ["item", "stock", "waiter", "table"];
 
   return (
     <div className="space-y-5">
@@ -191,13 +191,13 @@ export default function QuickAddPage() {
                 />
               )}
               <span className="relative">
-                {t === "item" ? "Menu item" : t === "waiter" ? "Waiter" : "Table"}
+                {t === "item" ? "Menu item" : t === "stock" ? "Stock" : t === "waiter" ? "Waiter" : "Table"}
               </span>
             </button>
           ))}
         </div>
 
-        <form onSubmit={submit} className="space-y-3 max-w-sm">
+        <form onSubmit={submit} className={tab === "stock" ? "hidden" : "space-y-3 max-w-sm"}>
           {tab === "item" && (
             <>
               <ImageUploader
@@ -256,7 +256,7 @@ export default function QuickAddPage() {
         </Section>
       )}
 
-      {tab === "item" && <StockControl items={menuItems} onChanged={loadMenu} />}
+      {tab === "stock" && <StockControl items={menuItems} onChanged={loadMenu} />}
 
       {tab === "waiter" && (
         <Section title="Current waiters" accent="moss">
