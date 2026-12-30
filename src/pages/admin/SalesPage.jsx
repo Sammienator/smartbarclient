@@ -14,6 +14,7 @@ import { TrendingUp } from "lucide-react";
 import api from "../../lib/api";
 import { asArray } from "../../lib/asArray";
 import Section from "../../components/Section";
+import StockReport from "../../components/StockReport";
 
 const AMBER = "#FFC22E";
 const MOSS = "#00C29A";
@@ -82,6 +83,8 @@ export default function SalesPage() {
         <SummaryCard label="This week" revenue={summary?.thisWeek.revenue || 0} orderCount={summary?.thisWeek.orderCount || 0} />
         <SummaryCard label="This month" revenue={summary?.thisMonth.revenue || 0} orderCount={summary?.thisMonth.orderCount || 0} />
       </div>
+
+      <StockReport />
 
       <Section title="Revenue breakdown" accent="amber">
         <div className="flex flex-wrap gap-2 mb-4 items-end">
